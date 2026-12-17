@@ -1,0 +1,57 @@
+---
+import { articleUrl, filterUrl } from '../lib/site.js';
+import Icon from './Icon.astro';
+import type { posts } from '../lib/posts.js';
+interface Props { list: typeof posts; compact?: boolean }
+const { list, compact = false } = Astro.props;
+---
+{list.length === 0 && <p class="empty">暂时没有公开的文章。</p>}
+<ul class:list={['posts', { compact }]}>
+  {list.map(post => (
+    <li data-category={post.category} data-tags={JSON.stringify(post.tags)}>
+      <div class="left">
+        <a class="title" href={articleUrl(post.slug)}>{post.title}</a>
+        {!compact && <p>{post.description || post.text.slice(0, 112)}</p>}
+        <div class="byline">
+          <time datetime={post.date}>{post.date}</time>
+          <span>{post.minutes} 分钟</span>
+          {!compact && <a href={filterUrl('category', post.category)}>{post.category}</a>}
+          {!compact && post.tags.map((tag: string) => <a href={filterUrl('tag', tag)}>#{tag}</a>)}
+        </div>
+      </div>
+      {compact && <span class="type">{post.category}</span>}
+      <Icon name="chevron" size={16} />
+    </li>
+  ))}
+</ul>
+<style>
+  .empty { color: var(--muted); padding-block: 24px; }
+  .posts { list-style: none; padding: 0; margin: 0; }
+  li { position: relative; display: flex; gap: 20px; align-items: center; min-height: 92px; padding: 26px 0; }
+  li[hidden] { display: none; }
+  li + li { border-top: 1px solid var(--line); }
+  .left { flex: 1; min-width: 0; }
+  .title { color: var(--text); font-weight: 600; font-size: 21px; overflow-wrap: anywhere; line-height: 1.55; }
+  .title::after { content: ''; position: absolute; inset: 0; }
+  .title:focus-visible { outline: 0; }
+  .title:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .left p { margin: 8px 0 12px; color: var(--secondary); font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; }
+  .byline { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--muted); font-size: 13px; }
+  .byline time { font-family: var(--mono); }
+  .byline span::before { content: '·'; margin-right: 12px; }
+  .byline a { position: relative; color: var(--blue); overflow-wrap: anywhere; }
+  li :global(svg) { color: var(--muted); }
+  li:hover .title, li:hover :global(svg), .byline a:hover { color: var(--accent); }
+  .compact li { min-height: 76px; padding: 13px 0; gap: 15px; }
+  .compact .title { font-size: 17px; font-weight: 550; }
+  .compact .byline { margin-top: 4px; font-size: 12px; gap: 10px; }
+  .type { color: var(--blue); font-size: 12px; border-radius: 5px; padding: 2px 9px; background: color-mix(in srgb, currentColor 9%, transparent); max-width: 25%; overflow-wrap: anywhere; }
+  @media (max-width: 600px) {
+    .title { font-size: 19px; }
+    .compact .title { font-size: 16px; }
+    .compact li { gap: 8px; }
+    .compact li :global(svg) { display: none; }
+    .type { padding: 2px 6px; }
+    .byline { gap: 5px 10px; }
+  }
+</style>

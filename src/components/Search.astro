@@ -1,0 +1,92 @@
+---
+import Icon from './Icon.astro';
+import { href } from '../lib/site.js';
+---
+<dialog id="search" aria-label="搜索文章" data-index={href('/search.json')}>
+  <div class="search-bar">
+    <Icon name="search" />
+    <input type="search" id="keywords" aria-label="搜索文章内容" placeholder="搜索标题、标签或正文" autofocus autocomplete="off" />
+    <button type="button" class="icon-button" aria-label="关闭搜索"><Icon name="close" /></button>
+  </div>
+  <p role="status"></p>
+  <ul></ul>
+</dialog>
+<style>
+  dialog { padding: 0; width: min(calc(100% - 36px), 630px); max-height: 74dvh; margin: min(14dvh, 120px) auto 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 22px 80px #0005; }
+  dialog::backdrop { background: #030813a1; backdrop-filter: blur(5px); }
+  .search-bar { position: sticky; z-index: 1; top: 0; display: flex; gap: 12px; align-items: center; padding: 10px 15px 10px 21px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel); }
+  #keywords { padding: 0; outline: none; background: transparent; border: 0; flex: 1; color: var(--text); }
+  p { padding: 18px 21px 10px; font-size: 13px; color: var(--muted); }
+  ul { list-style: none; padding: 0 10px 14px; margin: 0; }
+  ul :global(a) { display: grid; gap: 5px; padding: 12px; border-radius: 7px; overflow-wrap: anywhere; }
+  ul :global(a:hover), ul :global(a:focus) { background: var(--hover); color: var(--accent); }
+  ul :global(small) { color: var(--muted); }
+</style>
+<script>
+  interface Result { title: string; labels: string; text: string; path: string; date: string }
+  const modal = document.querySelector<HTMLDialogElement>('#search')!;
+  const query = modal.querySelector('input')!;
+  const status = modal.querySelector('p')!;
+  const list = modal.querySelector('ul')!;
+  let index: Result[] | undefined;
+
+  function results() {
+    if (!index) return;
+    const q = query.value.trim().toLowerCase();
+    list.replaceChildren();
+    for (const entry of index) {
+      const at = q ? entry.text.toLowerCase().indexOf(q) : -1;
+      if (q && at === -1 && !`${entry.title} ${entry.labels}`.toLowerCase().includes(q)) continue;
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = entry.path;
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const context = document.createElement('small');
+      context.textContent = at === -1 ? `${entry.date} · ${entry.labels}`
+        : `${at > 22 ? '…' : ''}${entry.text.slice(Math.max(0, at - 22), at + 58)}`;
+      link.append(title, context);
+      row.append(link);
+      list.append(row);
+    }
+    status.textContent = !index.length ? '还没有公开文章' : !q ? '全部文章' : list.childElementCount
+      ? `找到 ${list.childElementCount} 篇文章` : '没有匹配的文章，试试其他关键词。';
+  }
+
+  async function openSearch() {
+    modal.showModal();
+    query.select();
+    if (!index) {
+      status.textContent = '正在读取文章…';
+      try {
+        const response = await fetch(modal.dataset.index!);
+        if (!response.ok) throw new Error(String(response.status));
+        index = await response.json();
+      } catch {
+        status.textContent = '无法读取文章，请检查网络后重新打开搜索。';
+        return;
+      }
+    }
+    results();
+  }
+  document.getElementById('find')!.addEventListener('click', openSearch);
+  modal.querySelector('button')!.addEventListener('click', () => modal.close());
+  modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
+  query.addEventListener('input', results);
+  modal.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Enter' && event.target === query) list.querySelector('a')?.click();
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const targets = [query, ...list.querySelectorAll('a')];
+    const index = targets.findIndex(item => item === event.target);
+    targets[(index + (event.key === 'ArrowDown' ? 1 : -1) + targets.length) % targets.length].focus();
+  });
+  document.addEventListener('keydown', event => {
+    if (modal.open || event.isComposing || document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
+    if (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+</script>

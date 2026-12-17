@@ -1,0 +1,22 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { href, name } from '../lib/site.js';
+---
+<Shell current="about" title="关于">
+  <div class="about">
+    <header class="page-head">
+      <div class="eyebrow">ABOUT</div>
+      <h1>你好，我是 {name}。</h1>
+    </header>
+    <div class="prose">
+      <p>想给自己写的小文章找一个固定的地址，就有了 <strong>xghdsgsdh.cn</strong>。</p>
+      <p>这里有两扇门。一扇通向<a href={href('/blog/')}>文章</a>，放随笔和笔记；另一扇通向<a href={href('/tools/')}>工具箱</a>，放一些用完即走的小工具。比如写完一篇文章，就可以去那里<a href={href('/tools/text/')}>数一数字</a>。</p>
+      <h2>保持联系</h2>
+      <p>把<a href={href('/rss.xml')}>这个 RSS 地址</a>加进阅读器，有新文章的时候就能看见。也可以随时翻翻<a href={href('/archive/')}>按年份整理的归档</a>。</p>
+    </div>
+  </div>
+</Shell>
+<style>
+  .about { max-width: 740px; margin-inline: auto; }
+  .page-head h1 { margin-top: 12px; }
+</style>

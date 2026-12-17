@@ -1,0 +1,82 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { href } from '../../lib/site.js';
+
+const cms = 'https://app.pagescms.org/';
+---
+
+<Shell title="写作" current="write">
+  {import.meta.env.DEV ? (
+    <>
+      <link is:inline rel="stylesheet" href={href('/src/styles/writer.css')} />
+      <header class="page-head">
+        <div class="eyebrow">LOCAL / WRITER</div>
+        <h1>写作台</h1>
+        <p>草稿自动保存在当前浏览器。「保存到本地」会生成 Markdown 文件，推送到 GitHub 后才会发布。也可用 <a class="inline-link" href={cms}>Pages CMS 在线写作</a>。</p>
+      </header>
+      <form id="writer" autocomplete="off">
+        <fieldset disabled>
+          <div class="writer-actions">
+            <select id="documents" aria-label="打开文章或草稿">
+              <option value="">打开文章或草稿…</option>
+              <optgroup id="drafts" label="浏览器草稿"></optgroup>
+              <optgroup id="articles" label="本地文章"></optgroup>
+            </select>
+            <button type="button" class="button" id="new-post">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+              新建文章
+            </button>
+            <button type="submit" class="button primary">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h11l3 3v11H3zM6 3v5h7V3M6 17v-6h8v6" /></svg>
+              保存到本地
+            </button>
+          </div>
+          <div class="writer-status">
+            <span id="storage-note" role="status">正在打开写作台…</span>
+            <a id="view-post" target="_blank" rel="noopener" hidden>查看文章 ↗</a>
+            <button type="button" id="discard" hidden>删除浏览器草稿</button>
+          </div>
+          <p id="writer-error" role="alert" hidden></p>
+          <div class="writer-meta">
+            <label class="writer-title">标题<input name="title" required placeholder="给这篇文章起个名字" /></label>
+            <label>日期<input type="date" name="date" required /></label>
+            <label>分类<input name="category" placeholder="随笔" /></label>
+            <label>文章路径<input name="slug" placeholder="留空按标题生成" spellcheck="false" /></label>
+            <label>标签<input name="tags" placeholder="用逗号分隔" /></label>
+            <label class="writer-summary">摘要<input name="description" placeholder="选填，简述文章内容" /></label>
+          </div>
+          <div class="writer-pad" data-view="edit">
+            <div class="writer-tabs">
+              <button type="button" data-pane="edit" aria-pressed="true" aria-controls="source">编辑</button>
+              <button type="button" data-pane="preview" aria-pressed="false" aria-controls="preview">预览</button>
+            </div>
+            <section id="source" aria-label="编辑">
+              <div class="pane-label"><label for="body">Markdown</label><span id="character-count"></span></div>
+              <textarea id="body" name="body" required spellcheck="false" placeholder="从这里开始写…&#10;&#10;## 小标题&#10;&#10;用 **粗体** 标出重点，或用 > 引用一句话。"></textarea>
+            </section>
+            <section id="preview" aria-label="实时预览">
+              <div class="pane-label">实时预览</div>
+              <article class="prose" tabindex="0"></article>
+            </section>
+          </div>
+          <div class="writer-files">
+            <input type="file" id="markdown-file" accept=".md,.markdown,text/markdown" hidden />
+            <button type="button" id="import-post">导入 Markdown</button>
+            <button type="button" id="export-post">导出 Markdown</button>
+            <span>Ctrl / ⌘ + S 保存到本地</span>
+          </div>
+        </fieldset>
+      </form>
+      <script is:inline type="module" src={href('/src/scripts/writer.js')}></script>
+    </>
+  ) : (
+    <>
+      <header class="page-head">
+        <div class="eyebrow">WRITE</div>
+        <h1>在线写作</h1>
+        <p>用 GitHub 账号登录 Pages CMS，选择网站仓库，在「文章」中撰写或修改内容。保存后，GitHub Pages 会自动构建并更新网站。</p>
+      </header>
+      <a class="button primary" href={cms}>打开 Pages CMS ↗</a>
+    </>
+  )}
+</Shell>

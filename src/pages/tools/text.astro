@@ -1,0 +1,90 @@
+---
+import Tool from './_Tool.astro';
+---
+
+<Tool title="字数统计" description="每个汉字算一字，连续的外文字母和数字算一字。每个非空行算一段，按每分钟 400 字估算阅读时间。">
+  <dl aria-live="polite" aria-atomic="true">
+    <div><dt>字数</dt><dd id="words">0</dd></div>
+    <div><dt>字符数（不含空白）</dt><dd id="characters">0</dd></div>
+    <div><dt>段落</dt><dd id="paragraphs">0</dd></div>
+    <div><dt>阅读时间</dt><dd><span id="minutes">0</span> <small>分钟</small></dd></div>
+  </dl>
+  <label for="text">正文</label>
+  <textarea id="text" placeholder="在这里输入或粘贴文章…" spellcheck="false" autocomplete="off"></textarea>
+  <div class="actions">
+    <button class="button primary" id="copy" disabled>复制统计结果</button>
+    <button class="button" id="clear" disabled>清空</button>
+  </div>
+</Tool>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px 12px;
+    margin: 0 0 26px;
+    padding-block: 20px;
+    border-block: 1px solid var(--line);
+  }
+  dt { font-size: 13px; color: var(--muted); }
+  dd { margin: 7px 0 0; font: 500 clamp(22px, 4vw, 30px)/1.25 var(--mono); overflow-wrap: anywhere; }
+  #words { color: var(--accent); }
+  small { font: 14px var(--sans); color: var(--muted); }
+  @media (max-width: 650px) {
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  import { copy, feedback } from './_feedback';
+
+  const editor = document.querySelector<HTMLTextAreaElement>('#text')!;
+  const words = document.getElementById('words')!;
+  const characters = document.getElementById('characters')!;
+  const paragraphs = document.getElementById('paragraphs')!;
+  const minutes = document.getElementById('minutes')!;
+  const copyButton = document.querySelector<HTMLButtonElement>('#copy')!;
+  const clearButton = document.querySelector<HTMLButtonElement>('#clear')!;
+
+  function update() {
+    const text = editor.value;
+    let count = 0, length = 0, lines = 0;
+    let inWord = false, inLine = false;
+    for (const char of text) {
+      if (/\s/u.test(char)) {
+        if (char === '\n' || char === '\u2028' || char === '\u2029') inLine = false;
+        inWord = false;
+        continue;
+      }
+      length++;
+      if (!inLine) lines++;
+      inLine = true;
+      if (/\p{Script=Han}/u.test(char)) {
+        count++;
+        inWord = false;
+      } else if (/[\p{L}\p{N}]/u.test(char)) {
+        if (!inWord) count++;
+        inWord = true;
+      } else if (!/\p{M}/u.test(char)) {
+        inWord = false;
+      }
+    }
+    words.textContent = String(count);
+    characters.textContent = String(length);
+    paragraphs.textContent = String(lines);
+    minutes.textContent = String(Math.ceil(count / 400));
+    copyButton.disabled = !length;
+    clearButton.disabled = !text;
+    feedback();
+  }
+
+  editor.addEventListener('input', update);
+  clearButton.addEventListener('click', () => {
+    editor.value = '';
+    update();
+    editor.focus();
+  });
+  copyButton.addEventListener('click', () => copy(
+    `字数：${words.textContent}\n字符数（不含空白）：${characters.textContent}\n段落：${paragraphs.textContent}\n阅读时间：${minutes.textContent} 分钟`
+  ));
+</script>

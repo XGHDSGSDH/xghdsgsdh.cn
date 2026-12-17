@@ -1,0 +1,89 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon.astro';
+import PostList from '../components/PostList.astro';
+import ToolList from '../components/ToolList.astro';
+import { href, name, tagline } from '../lib/site.js';
+import { posts, examples } from '../lib/posts.js';
+---
+<Shell title="首页" current="home">
+  <header class="intro">
+    <div class="scene" aria-hidden="true" style={`--day:url('${href('/signal-day.png')}');--night:url('${href('/signal-night.png')}')`}></div>
+    <div class="hello">
+      <div class="prompt"><span>~</span> <b>$</b> whoami</div>
+      <h1>{name}<span class="cursor" aria-hidden="true"></span></h1>
+      <p>{tagline}</p>
+      <div class="links">
+        <a class="button primary" href={href('/blog/')}><Icon name="book" size={18} />浏览文章</a>
+        <a class="button" href={href('/rss.xml')}><Icon name="rss" size={17} />订阅 RSS</a>
+      </div>
+    </div>
+  </header>
+  <div class="overview">
+    <section aria-labelledby="latest">
+      <div class="row-head">
+        <h2 id="latest"><Icon name="posts" size={22} />最新文章</h2>
+        {examples && <span class="demo" title="仅在本地没有正式文章时显示，发布时自动隐藏">预览样文</span>}
+        <a href={href('/blog/')}>全部文章<Icon name="arrow" size={16} /></a>
+      </div>
+      <PostList list={posts.slice(0, 4)} compact />
+    </section>
+    <section aria-labelledby="tools">
+      <div class="row-head">
+        <h2 id="tools"><Icon name="tools" size={22} />工具箱</h2>
+        <a href={href('/tools/')}>全部工具<Icon name="arrow" size={16} /></a>
+      </div>
+      <ToolList compact />
+    </section>
+  </div>
+</Shell>
+
+<style>
+  .intro { position: relative; isolation: isolate; min-height: clamp(365px, 31vw, 410px); display: flex; align-items: center; }
+  .scene {
+    position: absolute; z-index: -1; inset: 0 auto 0 33%; width: 73%;
+    background: var(--night) center / cover no-repeat;
+    image-rendering: pixelated;
+    mask-image: linear-gradient(to right, transparent, #0004 12%, #000 34%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 20%, #000 87%, transparent);
+    mask-composite: intersect;
+  }
+  :global([data-theme=light]) .scene { background-image: var(--day); mask-image: linear-gradient(to right, transparent 2%, #000 36%, #000 83%, transparent 100%),linear-gradient(to bottom, transparent, #000 23%, #000 79%, transparent); }
+  .hello { padding: 40px 0 38px; }
+  .prompt { display: flex; gap: 10px; font: 500 16px/1.4 var(--mono); color: var(--secondary); }
+  .prompt span { color: var(--blue); }
+  .prompt b { color: var(--accent); }
+  h1 { display: flex; align-items: baseline; margin: 11px 0 14px -3px; font: 760 clamp(48px, 5.4vw, 74px)/1.15 var(--mono); letter-spacing: -.065em; }
+  .cursor { width: .46em; height: .11em; background: var(--accent); margin-left: .11em; animation: blink 2s ease-in-out infinite; }
+  @keyframes blink { 0%, 30%, 100% {opacity: 1} 65% {opacity: .37} }
+  .hello p { color: var(--secondary); font-size: clamp(16px, 1.4vw, 18px); letter-spacing: .02em; line-height: 1.85; text-wrap: pretty; }
+  .links { display: flex; gap: 14px; margin-top: 31px; }
+  .links a { padding-inline: 20px; }
+  .overview { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(282px, 1fr); gap: clamp(44px, 6.5vw, 90px); margin-top: 18px; }
+  .row-head, h2, .row-head a { display: flex; align-items: center; }
+  .row-head { min-height: 55px; border-bottom: 1px solid var(--line); padding-bottom: 9px; margin-bottom: 5px; gap: 12px; }
+  h2 { font-size: 21px; gap: 10px; letter-spacing: .01em; }
+  h2 :global(svg) { color: var(--accent); }
+  .demo { font-size: 12px; color: var(--muted); }
+  .row-head a { gap: 7px; min-height: 44px; font-size: 14px; margin-left: auto; color: var(--muted); }
+  .row-head a:hover { color: var(--accent); }
+  @media (max-width: 900px) {
+    .intro { min-height: 330px; }
+    .scene { left: 36%; width: 70%; background-position-x: 66%; opacity: .88; }
+    .overview { grid-template-columns: minmax(0,1fr); gap: 36px; }
+  }
+  @media (max-width: 720px) {
+    .intro { align-items: start; min-height: 0; padding-bottom: clamp(172px, 52vw, 305px); }
+    .hello { padding: 33px 0 0; }
+    .scene { inset: auto -20px 0; width: auto; height: clamp(200px, 61vw, 350px); background-position: 80% 50%; opacity: 1; }
+    .scene, :global([data-theme=light]) .scene { mask-image: linear-gradient(transparent, #000 31%, #000 89%, transparent); }
+    .prompt { font-size: 14px; }
+    h1 { font-size: clamp(38px, 12.5vw, 62px); margin: 6px 0 9px -2px; }
+    .hello p { letter-spacing: 0; font-size: 15px; }
+    .links { margin-top: 20px; gap: 10px; }
+    .links a { padding-inline: 15px; font-size: 14px; }
+    .overview { margin-top: 9px; }
+    .row-head { gap: 8px; margin-bottom: 0; padding-bottom: 5px; }
+    h2 { font-size: 19px; gap: 8px; }
+    .row-head a { font-size: 13px; }
+  }
+</style>

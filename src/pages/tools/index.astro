@@ -1,0 +1,19 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import ToolList from '../../components/ToolList.astro';
+---
+
+<Shell title="小工具" current="tools" description="在浏览器中统计字数、格式化 JSON、转换时间戳。">
+  <div class="catalog">
+    <header class="page-head">
+      <div class="eyebrow">TOOLS</div>
+      <h1>小工具</h1>
+      <p>所有计算都在当前浏览器中完成，输入的内容不会上传或保存。</p>
+    </header>
+    <ToolList />
+  </div>
+</Shell>
+
+<style>
+  .catalog { max-width: 760px; margin-inline: auto; }
+</style>

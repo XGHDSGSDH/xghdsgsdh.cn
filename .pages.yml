@@ -1,0 +1,46 @@
+media:
+  input: public/uploads
+  output: /uploads
+content:
+  - name: posts
+    label: 文章
+    type: collection
+    path: posts
+    subfolders: false
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields: [title, category, date]
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: date
+        label: 文章日期
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: category
+        label: 分类
+        type: string
+        default: 随笔
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: description
+        label: 摘要
+        type: text
+      - name: draft
+        label: 在网站隐藏
+        type: boolean
+        default: false
+        description: 保存将提交至 GitHub。公开仓库中隐藏的文章仍可通过源码查看；私人草稿请留在浏览器中。
+      - name: body
+        label: 正文
+        type: rich-text
+        required: true
+settings:
+  content:
+    merge: true

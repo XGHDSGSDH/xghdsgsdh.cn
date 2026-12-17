@@ -1,0 +1,70 @@
+---
+import { href } from '../lib/site.js';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const tools = [
+  {
+    path: '/tools/text/', title: '字数统计', subtitle: '字数、段落与阅读时间',
+    color: 'var(--accent)', icon: 'M3 7V4h13v3M9.5 4v16M6 20h7M15 13v-2h6v2M18 11v9M16 20h4',
+  },
+  {
+    path: '/tools/json/', title: 'JSON 格式化', subtitle: '校验、缩进与压缩',
+    color: 'var(--blue)', icon: 'M9 3H8a3 3 0 0 0-3 3v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a3 3 0 0 0 3 3h1M15 3h1a3 3 0 0 1 3 3v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a3 3 0 0 1-3 3h-1',
+  },
+  {
+    path: '/tools/timestamp/', title: '时间戳转换', subtitle: '秒、毫秒与本地时间互转',
+    color: 'var(--warn)', icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6.5V12l3.5 2',
+  },
+];
+---
+
+<ul class:list={['tools', { compact }]}>
+  {tools.map(({ path, title, subtitle, color, icon }) => (
+    <li>
+      <a href={href(path)}>
+        <span class="icon" style={{ color }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+        </span>
+        <span class="info"><strong>{title}</strong><span>{subtitle}</span></span>
+        <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tools { margin: 0; padding: 0; list-style: none; }
+  li + li { border-top: 1px solid var(--line); }
+  a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 18px;
+    min-height: 94px;
+    padding-block: 10px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .info { display: grid; gap: 4px; line-height: 1.45; }
+  strong { font-size: 18px; font-weight: 600; }
+  .info span, .arrow { color: var(--muted); font-size: 14px; }
+  a:is(:hover, :focus-visible) :is(strong, .arrow) { color: var(--accent); }
+  .compact a { min-height: 71px; gap: 12px; }
+  .compact .icon { width: 34px; height: 34px; border-radius: 7px; }
+  .compact .icon svg { width: 18px; height: 18px; }
+  .compact strong { font-size: 15px; }
+  .compact .info span { font-size: 12px; }
+</style>

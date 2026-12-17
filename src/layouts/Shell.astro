@@ -1,0 +1,107 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import Search from '../components/Search.astro';
+import { name, tagline, href } from '../lib/site.js';
+
+interface Props {
+  title: string;
+  description?: string;
+  current?: 'home' | 'blog' | 'archive' | 'tools' | 'about' | 'write';
+}
+const { title, description = tagline, current } = Astro.props;
+const nav = [
+  ['home', '首页', '/'], ['blog', '文章', '/blog/'], ['archive', '归档', '/archive/'],
+  ['tools', '工具箱', '/tools/'], ['about', '关于', '/about/'],
+];
+const pageTitle = current === 'home' ? `${name} · 个人主页` : `${title} · ${name}`;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${name} RSS`} href={href('/rss.xml')} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <script is:inline>
+      if (localStorage.getItem('xgh-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="wordmark" href={href('/')} aria-label="XGHDSGSDH 首页">
+          <img src={href('/favicon.svg')} width="30" height="30" alt="" />
+          <span>xghdsgsdh<span class="suffix">.cn</span></span>
+        </a>
+        <nav aria-label="主导航">
+          {nav.map(([key,label,path]) => <a href={href(path)} aria-current={current === key ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <div class="actions">
+          <button class="icon-button find" aria-label="搜索文章" aria-haspopup="dialog" title="搜索文章 (/)" id="find">
+            <Icon name="search" /><kbd>/</kbd>
+          </button>
+          <button class="icon-button" id="theme" aria-label="切换明暗主题" title="切换明暗主题">
+            <span class="sun"><Icon name="sun" /></span><span class="moon"><Icon name="moon" /></span>
+          </button>
+          {import.meta.env.DEV && <a class="write-link" href={href('/write/')} title="本地写作" aria-label="写作"><Icon name="pen" size={17} /><span>写作</span></a>}
+        </div>
+      </div>
+    </header>
+    <main id="main" class:list={['wrap', { inner: current !== 'home' }]}><slot /></main>
+    <footer class="wrap site-foot">
+      <span>© {new Date().getFullYear()} {name}</span>
+      <a href={href('/rss.xml')}><Icon name="rss" size={15} />RSS</a>
+    </footer>
+    <Search />
+    <script>
+      const root = document.documentElement;
+      document.querySelector('#theme')!.addEventListener('click', () => {
+        const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        root.dataset.theme = theme;
+        localStorage.setItem('xgh-theme', theme);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .mast { border-bottom: 1px solid var(--line); }
+  .mast-inner, .actions, .wordmark, nav, .site-foot, .site-foot a, .write-link { display: flex; align-items: center; }
+  .mast-inner { min-height: 76px; gap: clamp(20px, 3vw, 48px); }
+  .wordmark { gap: 12px; margin-right: auto; font: 720 20px/1 var(--mono); letter-spacing: -.65px; }
+  .suffix { color: var(--accent); }
+  nav { gap: clamp(22px, 2.8vw, 40px); align-self: stretch; }
+  nav a { display: grid; align-items: center; height: 100%; font-weight: 500; font-size: 15px; color: var(--secondary); position: relative; }
+  nav a[aria-current], nav a:hover, .write-link:hover, .site-foot a:hover { color: var(--accent); }
+  nav a[aria-current]::after { position: absolute; bottom: -1px; content: ''; height: 2px; width: 100%; background: currentColor; }
+  .actions { gap: 4px; color: var(--secondary); }
+  .find { gap: 9px; padding-inline: 8px; }
+  :global([data-theme=light]) .sun, :global([data-theme=dark]) .moon { display: none; }
+  .write-link { margin-left: 5px; padding: 0 12px; gap: 7px; height: 36px; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; }
+  .inner { padding-top: clamp(36px, 6vw, 74px); }
+  .site-foot { border-top: 1px solid var(--line); justify-content: space-between; font: 400 13px/1.6 var(--mono); color: var(--muted); padding-block: 20px 26px; }
+  .site-foot a { gap: 7px; padding: 10px 0; }
+  @media (max-width: 850px) {
+    .mast-inner { flex-wrap: wrap; gap: 0; padding-top: 9px; }
+    .wordmark { font-size: 18px; gap: 9px; }
+    nav { order: 3; width: 100%; height: 48px; margin-top: 3px; gap: 0; justify-content: space-between; }
+    nav a { font-size: 14px; min-width: 44px; text-align: center; }
+    nav a[aria-current]::after { width: 26px; left: calc(50% - 13px); }
+    .actions { gap: 0; margin-right: -8px; }
+    .write-link { justify-content: center; margin: 0; padding: 0; border: none; width: 44px; height: 44px; }
+    .write-link span, kbd { display: none; }
+  }
+  @media (max-width: 360px) {
+    .wordmark { font-size: 15px; gap: 6px; }
+    .wordmark img { width: 24px; height: 24px; }
+  }
+</style>

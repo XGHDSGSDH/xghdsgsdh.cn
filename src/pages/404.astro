@@ -1,0 +1,12 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { href } from '../lib/site.js';
+---
+<Shell title="没有找到页面">
+  <div class="page-head">
+    <div class="eyebrow">404</div>
+    <h1>这里没有页面</h1>
+    <p>地址可能已经改变。按 / 搜索文章，或者从首页继续浏览。</p>
+  </div>
+  <a href={href('/')} class="button primary">返回首页</a>
+</Shell>

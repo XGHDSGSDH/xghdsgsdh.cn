@@ -1,0 +1,68 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Icon from '../../components/Icon.astro';
+import { posts, examples } from '../../lib/posts.js';
+import { href, filterUrl, articleUrl } from '../../lib/site.js';
+
+export function getStaticPaths() {
+  return posts.map((post, index) => ({ params: { slug: post.slug }, props: { post, index } }));
+}
+const { post, index } = Astro.props;
+const next = posts[index + 1];
+const previous = posts[index - 1];
+---
+<Shell title={post.title} description={post.description || post.text.slice(0, 110)} current="blog">
+  <div class:list={['reader', { single: !post.headings.length }]}>
+    <article>
+      <a href={href('/blog/')} class="back"><Icon name="back" size={16} />全部文章</a>
+      <header>
+        <h1>{post.title}</h1>
+        <div class="meta">
+          <time datetime={post.date}><Icon name="calendar" size={15} />{post.date}</time>
+          <span><Icon name="clock" size={15} />{post.minutes} 分钟</span>
+          <a href={filterUrl('category', post.category)}>{post.category}</a>
+          {post.tags.map((tag: string) => <a href={filterUrl('tag', tag)}>#{tag}</a>)}
+          {examples && <span>本地样文</span>}
+        </div>
+      </header>
+      <div class="prose" set:html={post.html}></div>
+      <footer>
+        {previous && <a href={articleUrl(previous.slug)}><small>上一篇</small>{previous.title}</a>}
+        {next && <a class="next" href={articleUrl(next.slug)}><small>下一篇</small>{next.title}</a>}
+      </footer>
+    </article>
+    {post.headings.length > 0 && <aside>
+      <nav aria-label="文章目录">
+        <h2>目录</h2>
+        {post.headings.map(({ id, label, level }) => <a href={`#${id}`} class={level}>{label}</a>)}
+      </nav>
+    </aside>}
+  </div>
+</Shell>
+<style>
+  .reader { display: grid; grid-template-columns: minmax(0, 730px) minmax(160px, 210px); gap: clamp(36px, 7vw, 100px); justify-content: center; }
+  .reader.single { grid-template-columns: minmax(0, 730px); }
+  .back, .meta, .meta span, time { display: flex; align-items: center; gap: 7px; }
+  .back { width: fit-content; font-size: 14px; color: var(--muted); min-height: 36px; }
+  header { margin: 20px 0 36px; border-bottom: 1px solid var(--line); padding-bottom: 28px; }
+  h1 { line-height: 1.4; font-size: clamp(27px, 3.3vw, 39px); letter-spacing: -.025em; text-wrap: pretty; }
+  .meta { margin-top: 16px; flex-wrap: wrap; column-gap: 17px; color: var(--muted); font-size: 13px; }
+  time { font-family: var(--mono); }
+  .meta a { color: var(--blue); overflow-wrap: anywhere; }
+  footer { border-top: 1px solid var(--line); padding-top: 30px; display: flex; gap: 24px; margin-top: 58px; }
+  footer a { max-width: 50%; font-size: 15px; overflow-wrap: anywhere; }
+  small { display: block; color: var(--muted); margin-bottom: 4px; }
+  .next { text-align: right; margin-left: auto; }
+  aside { padding-top: 61px; }
+  nav { position: sticky; top: 48px; display: grid; gap: 7px; padding-left: 22px; border-left: 1px solid var(--line); max-height: calc(100dvh - 96px); overflow: auto; }
+  nav h2 { font-size: 15px; font-weight: 550; margin-bottom: 9px; }
+  nav a { color: var(--muted); font-size: 14px; line-height: 1.65; padding: 3px 0; overflow-wrap: anywhere; }
+  nav a.h3 { padding-left: 1em; }
+  a:hover { color: var(--accent); }
+  @media(max-width: 860px) {
+    .reader { grid-template-columns: minmax(0, 730px); }
+    aside { display: none; }
+    .back { min-height: 44px; }
+    header { margin-top: 12px; }
+  }
+</style>

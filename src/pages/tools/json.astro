@@ -1,0 +1,96 @@
+---
+import Tool from './_Tool.astro';
+---
+
+<Tool title="JSON 格式化" description="先校验语法，再按两个空格缩进或压缩为单行。保留原始键序和大整数。">
+  <label for="json">JSON 文本</label>
+  <textarea id="json" placeholder="在这里输入或粘贴 JSON…" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tool-feedback"></textarea>
+  <div class="actions">
+    <button class="button primary" id="pretty">格式化</button>
+    <button class="button" id="minify">压缩</button>
+    <button class="button" id="copy" disabled>复制结果</button>
+    <button class="button" id="clear">清空</button>
+  </div>
+</Tool>
+
+<style>
+  textarea#json { font-family: var(--mono); line-height: 1.65; min-height: clamp(260px, 44vh, 540px); }
+</style>
+
+<script>
+  import { copy, feedback } from './_feedback';
+
+  const editor = document.querySelector<HTMLTextAreaElement>('#json')!;
+  const copyButton = document.querySelector<HTMLButtonElement>('#copy')!;
+
+  // Parse only for validation. Rewrite whitespace around tokens in the original source
+  // so numeric literals, duplicate keys and string escapes survive unchanged.
+  function format(source: string, pretty: boolean) {
+    JSON.parse(source);
+    let depth = 0;
+    const newline = () => '\n' + '  '.repeat(depth);
+    return source.replace(/"(?:\\.|[^"\\])*"|\{\s*\}|\[\s*\]|[{}[\],:]|\s+/g, token => {
+      if (token[0] === '"') return token;
+      if (token.length > 1 && token[0] === '{') return '{}';
+      if (token.length > 1 && token[0] === '[') return '[]';
+      if (!pretty) return token.trim();
+      switch (token) {
+        case '{': case '[':
+          if (++depth > 256) throw new RangeError('嵌套超过 256 层，请改用压缩。');
+          return token + newline();
+        case '}': case ']':
+          depth--;
+          return newline() + token;
+        case ',': return ',' + newline();
+        case ':': return ': ';
+        default: return '';
+      }
+    });
+  }
+
+  function syntaxMessage(error: SyntaxError) {
+    const location = /line (\d+) column (\d+)/i.exec(error.message);
+    if (location) return `JSON 格式有误，请检查第 ${location[1]} 行、第 ${location[2]} 列附近的内容。`;
+    return `JSON 格式有误：${error.message}`;
+  }
+
+  function apply(pretty: boolean) {
+    if (!editor.value.trim()) {
+      feedback('请先输入 JSON 文本。', true);
+      editor.focus();
+      return;
+    }
+    try {
+      editor.value = format(editor.value, pretty);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        editor.setAttribute('aria-invalid', 'true');
+        feedback(syntaxMessage(error), true);
+      } else if (error instanceof RangeError) {
+        feedback(error.message, true);
+      } else {
+        throw error;
+      }
+      return;
+    }
+    editor.scrollTop = editor.scrollLeft = 0;
+    copyButton.disabled = false;
+    feedback(pretty ? '校验通过，已格式化。' : '校验通过，已压缩。');
+  }
+
+  function reset() {
+    editor.removeAttribute('aria-invalid');
+    copyButton.disabled = true;
+    feedback();
+  }
+
+  editor.addEventListener('input', reset);
+  document.getElementById('pretty')!.addEventListener('click', () => apply(true));
+  document.getElementById('minify')!.addEventListener('click', () => apply(false));
+  copyButton.addEventListener('click', () => copy(editor.value));
+  document.getElementById('clear')!.addEventListener('click', () => {
+    editor.value = '';
+    reset();
+    editor.focus();
+  });
+</script>
