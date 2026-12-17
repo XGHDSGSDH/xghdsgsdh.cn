@@ -1,4 +1,5 @@
 const status = document.getElementById('tool-feedback')!;
+document.querySelector<HTMLFieldSetElement>('#tool-controls')!.disabled = false;
 
 export function feedback(message = '', error = false) {
   status.classList.toggle('error', error);
